@@ -1,0 +1,71 @@
+{
+ "voz": "Fenrir",
+ "estilo": " ",
+ "duracion": 24.667,
+ "bloques": [
+  {
+   "n": 1,
+   "texto": "¡Siete colores en inglés, en treinta segundos!",
+   "inicio": 0.0,
+   "fin": 2.755,
+   "duracion": 2.755,
+   "archivo": "bloque_01.wav"
+  },
+  {
+   "n": 2,
+   "texto": "Rojo. En inglés: red.",
+   "inicio": 2.935,
+   "fin": 5.907,
+   "duracion": 2.972,
+   "archivo": "bloque_02.wav"
+  },
+  {
+   "n": 3,
+   "texto": "Azul. En inglés: blue.",
+   "inicio": 6.087,
+   "fin": 8.678,
+   "duracion": 2.592,
+   "archivo": "bloque_03.wav"
+  },
+  {
+   "n": 4,
+   "texto": "Verde. En inglés: green.",
+   "inicio": 8.858,
+   "fin": 11.38,
+   "duracion": 2.522,
+   "archivo": "bloque_04.wav"
+  },
+  {
+   "n": 5,
+   "texto": "Amarillo. En inglés: yellow.",
+   "inicio": 11.56,
+   "fin": 14.792,
+   "duracion": 3.232,
+   "archivo": "bloque_05.wav"
+  },
+  {
+   "n": 6,
+   "texto": "Naranja. En inglés: orange.",
+   "inicio": 14.972,
+   "fin": 18.663,
+   "duracion": 3.692,
+   "archivo": "bloque_06.wav"
+  },
+  {
+   "n": 7,
+   "texto": "Morado. En inglés: purple.",
+   "inicio": 18.843,
+   "fin": 21.875,
+   "duracion": 3.032,
+   "archivo": "bloque_07.wav"
+  },
+  {
+   "n": 8,
+   "texto": "Negro. En inglés: black.",
+   "inicio": 22.055,
+   "fin": 24.667,
+   "duracion": 2.612,
+   "archivo": "bloque_08.wav"
+  }
+ ]
+}
