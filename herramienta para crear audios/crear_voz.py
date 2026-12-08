@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 
 AQUI = Path(__file__).resolve().parent
-MODELO = "gemini-2.5-flash-preview-tts"
+MODELO = os.environ.get("GEMINI_TTS_MODELO", "gemini-2.5-flash-preview-tts")  # p. ej. gemini-3.1-flash-tts-preview si se agota la cuota diaria
 URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODELO}:generateContent"
 VOCES = ["Fenrir", "Puck", "Zephyr", "Kore", "Aoede", "Charon"]
 ESTILOS = {
