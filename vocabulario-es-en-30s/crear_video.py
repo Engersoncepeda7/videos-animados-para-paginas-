@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Video vertical 1080x1920 de 30 s (sin llamada a la acción; termina en la última palabra): 7 palabras (ESPAÑOL principal, inglés secundario).
 
-Requiere antes la voz:  python ../herramienta\ para\ crear\ audios/crear_voz.py --guion guion.txt --voz Fenrir
+Requiere antes la voz:  python "../herramienta para crear audios/crear_voz.py" --guion guion.txt --voz Fenrir
 Uso:  python crear_video.py   ->  vocabulario-es-en-30s.mp4
 Las escenas siguen los tiempos de voz/tiempos.json (una escena por línea del guion).
 """
@@ -35,16 +35,20 @@ def font(path, size):
     return ImageFont.truetype(path, size)
 
 
-_cache = {}
+_cache, _grande = {}, {}
 def emoji_img(ch, size):
+    """Emoji Noto en vectorial (SVG) -> se rasteriza a 760 px y se reduce: nítido a cualquier tamaño."""
     k = (ch, size)
     if k not in _cache:
-        f = ImageFont.truetype(EMOJI, 109)
-        im = Image.new("RGBA", (136, 128), (0, 0, 0, 0))
-        ImageDraw.Draw(im).text((0, 0), ch, font=f, embedded_color=True)
-        im = im.crop(im.getbbox())
-        s = size / max(im.size)
-        _cache[k] = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.LANCZOS)
+        if ch not in _grande:
+            import cairosvg, io
+            code = "-".join(f"{ord(c):x}" for c in ch if ord(c) != 0xfe0f)
+            png = cairosvg.svg2png(url=str(AQUI / "emoji" / f"emoji_u{code}.svg"), output_width=760, output_height=760)
+            im = Image.open(io.BytesIO(png)).convert("RGBA")
+            _grande[ch] = im.crop(im.getbbox())
+        g = _grande[ch]
+        s = size / max(g.size)
+        _cache[k] = g.resize((max(1, int(g.width * s)), max(1, int(g.height * s))), Image.LANCZOS)
     return _cache[k]
 
 
@@ -256,7 +260,7 @@ def main():
     salida = AQUI / "vocabulario-es-en-30s.mp4"
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
            "-i", "-", *audio_in, "-filter_complex", mezcla, "-map", "0:v", "-map", "[a]",
-           "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
+           "-c:v", "libx264", "-preset", "slow", "-crf", "14", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "1", "-t", str(TOTAL), "-movflags", "+faststart", str(salida)]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with Pool() as pool:
