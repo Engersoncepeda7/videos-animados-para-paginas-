@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Voice Studio - Batch TTS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #f3f4f6;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .glow-effect {
+            box-shadow: 0 0 25px -5px rgba(24, 119, 242, 0.4);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Notificaciones Flotantes -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal de Configuración de API Key (Google Gemini TTS) -->
+    <div id="apiModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-400">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">Configurar API de Voz (TTS)</h3>
+                </div>
+                <button id="closeApiModal" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                Para generar las voces en lote desde Claude o en tu navegador, pega tu API Key gratuita de <strong>Google AI Studio (Gemini)</strong>. Se guardará de forma segura en tu navegador.
+            </p>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Google Gemini API Key</label>
+                    <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." 
+                           class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 transition">
+                </div>
+
+                <div class="flex items-center justify-between pt-2">
+                    <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-xs text-blue-400 hover:underline">
+                        Obtener clave gratis <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                    </a>
+                    <button id="saveApiKeyBtn" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs px-5 py-2.5 rounded-xl transition shadow-lg">
+                        Guardar Clave
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-blue-600 to-indigo-500 p-2.5 rounded-2xl shadow-lg">
+                    <i class="fa-solid font-bold fa-microphone-lines text-2xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-white via-slate-200 to-blue-400 bg-clip-text text-transparent flex items-center gap-2">
+                        Quiz Voice Studio 
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">Batch TTS</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Generador de locuciones en lote para Quizzes y Reels</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- Importar Guión rápido (Ideal para pegar lo que te genere Claude) -->
+                <button id="pasteScriptBtn" class="flex items-center gap-2 text-xs bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 px-3.5 py-2 rounded-xl transition font-medium">
+                    <i class="fa-solid fa-paste"></i> Pegar Guión de Claude
+                </button>
+
+                <!-- Botón API Key -->
+                <button id="openApiModalBtn" class="flex items-center gap-2 text-xs bg-slate-800 hover:bg-slate-750 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl transition font-medium">
+                    <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="apiStatusText">API Key</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Modal rápido para pegar texto multi-línea generado por Claude -->
+    <div id="pasteModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-indigo-400"></i> Importar Guión por Líneas
+                </h3>
+                <button id="closePasteModal" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">
+                Pega aquí el guión que te escribió Claude (cada línea o párrafo separado por salto de línea se convertirá en un bloque de audio independiente).
+            </p>
+            <textarea id="bulkPasteTextarea" rows="6" placeholder="¡Solo el 1% acierta esto!&#10;¿Cuál es el metal más caro del mundo? A: Oro, B: Rodio&#10;¡Tiempo! Es el Rodio. Comenta si acertaste."
+                      class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 mb-4 custom-scrollbar"></textarea>
+            <div class="flex justify-end gap-2">
+                <button id="confirmPasteBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs px-5 py-2.5 rounded-xl transition">
+                    Dividir en Bloques de Audio
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 w-full flex-grow grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Panel Izquierdo: Configuración y Bloques (7 cols) -->
+        <section class="lg:col-span-7 flex flex-col space-y-6">
+            
+            <!-- Ajustes de Voz -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-blue-500"></i> Configuración de Voz
+                    </h2>
+                    <span class="text-xs bg-emerald-500/10 text-emerald-400 px-2.5 py-1 rounded-full border border-emerald-500/20 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Gemini 2.5 TTS
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Voz del Narrador</label>
+                        <select id="voiceSelect" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition">
+                            <option value="Puck" selected>Puck (Dinámico, Entusiasta, Ideal Quizzes)</option>
+                            <option value="Zephyr">Zephyr (Fluida, Clara y Brillante)</option>
+                            <option value="Fenrir">Fenrir (Energética, Dramática)</option>
+                            <option value="Kore">Kore (Firme, Autoritaria)</option>
+                            <option value="Aoede">Aoede (Fresca, Tono Amigable)</option>
+                            <option value="Charon">Charon (Profunda, Intrigante)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Estilo de Interpretación</label>
+                        <select id="styleSelect" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition">
+                            <option value="exalted">¡Muy Entusiasta y Viral!</option>
+                            <option value="suspenseful">Suspenso e Intrigante</option>
+                            <option value="casual">Natural y Conversacional</option>
+                            <option value="fast">Rápido y Dinámico (Formato Reels/TikTok)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editor por Bloques -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col flex-grow">
+                <div class="flex items-center justify-between mb-3">
+                    <label class="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-list-ol text-blue-500"></i> Bloques de Guión (1 audio por bloque)
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <button id="addBlockBtn" class="text-xs bg-slate-800 hover:bg-slate-700 text-blue-400 px-2.5 py-1 rounded-lg border border-slate-700 transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> Añadir Bloque
+                        </button>
+                        <button id="clearAllBtn" class="text-xs text-slate-400 hover:text-slate-200 px-2 py-1 rounded hover:bg-slate-800 transition">
+                            <i class="fa-solid fa-trash-can"></i> Limpiar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Contenedor de Bloques -->
+                <div id="batchInputsContainer" class="space-y-3 max-h-[420px] overflow-y-auto custom-scrollbar pr-2 mb-4"></div>
+
+                <div class="mt-auto flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t border-slate-800">
+                    <div id="batchStats" class="text-xs text-slate-400 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-blue-400"></i> <span>3 audios en cola</span>
+                    </div>
+                    
+                    <button id="generateBatchBtn" class="w-full sm:w-auto bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold px-8 py-3 rounded-xl shadow-lg transition duration-200 flex items-center justify-center gap-2 group glow-effect">
+                        <i class="fa-solid fa-bolt group-hover:scale-110 transition-transform text-amber-300"></i>
+                        <span>Generar Todos Los Audios</span>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Panel Derecho: Resultados y Plantillas (5 cols) -->
+        <section class="lg:col-span-5 flex flex-col space-y-6">
+            
+            <!-- Resultados en Lote -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col min-h-[400px]">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-circle-play text-blue-500"></i> Audios Generados
+                    </h2>
+                    <button id="downloadAllBtn" class="hidden text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg transition items-center gap-1.5 shadow-md">
+                        <i class="fa-solid fa-download"></i> Descargar Todos (.WAV)
+                    </button>
+                </div>
+
+                <!-- Estado Vacío -->
+                <div id="emptyState" class="flex-grow flex flex-col items-center justify-center py-12 border border-dashed border-slate-800 rounded-xl bg-slate-950/50">
+                    <div class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center mb-3 text-slate-500">
+                        <i class="fa-solid fa-volume-high text-xl"></i>
+                    </div>
+                    <p class="text-xs text-slate-400 text-center px-6">
+                        Pide a <strong>Claude</strong> que redacte tu quiz, pégalo en los bloques y pulsa <strong>"Generar Todos Los Audios"</strong>.
+                    </p>
+                </div>
+
+                <!-- Lista de Audios Generados -->
+                <div id="audioResultsList" class="hidden space-y-3 max-h-[500px] overflow-y-auto custom-scrollbar pr-1"></div>
+            </div>
+
+            <!-- Plantillas Rápidas -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-fire text-amber-500"></i> Plantillas de Ejemplo
+                </h2>
+
+                <div class="space-y-2">
+                    <button class="template-batch-btn text-left w-full bg-slate-950 hover:bg-slate-800/80 border border-slate-800 p-3 rounded-xl transition flex flex-col gap-1 group"
+                            data-parts='["¡Solo el 1% logra acertar esta pregunta!", "¿Cuál es el país más grande del mundo? A) Rusia B) Canadá", "¡Se acabó el tiempo! La respuesta correcta es la A: Rusia."]' >
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-blue-400 group-hover:text-blue-300">Geografía Rápida (3 Audios)</span>
+                            <span class="text-[10px] bg-blue-500/10 text-blue-300 px-2 py-0.5 rounded">Popular</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Audio 1: Gancho | Audio 2: Pregunta | Audio 3: Respuesta</p>
+                    </button>
+
+                    <button class="template-batch-btn text-left w-full bg-slate-950 hover:bg-slate-800/80 border border-slate-800 p-3 rounded-xl transition flex flex-col gap-1 group"
+                            data-parts='["¡Adivina la película en 5 segundos!", "Pista: Hay dinosaurios en un parque temático muy peligroso.", "¡Correcto! Es Jurassic Park. ¿Acertaste? Dímelo en comentarios."]' >
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-amber-400 group-hover:text-amber-300">Cine & Adivinanza (3 Audios)</span>
+                            <span class="text-[10px] bg-amber-500/10 text-amber-300 px-2 py-0.5 rounded">Viral</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Ideal para editar con transiciones dinámicas en CapCut</p>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * CONTEXTO PARA CLAUDE CODE (CLI)
+         * ============================================================================
+         * Si el usuario te pide ejecutar esta app o generar audios desde la terminal:
+         * 1. Esta app usa la API REST de Google Gemini TTS:
+         *    POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=TU_API_KEY
+         * 2. Payload requerido:
+         *    {
+         *      "contents": [{ "parts": [{ "text": "Instrucción de estilo: Texto" }] }],
+         *      "generationConfig": {
+         *        "responseModalities": ["AUDIO"],
+         *        "speechConfig": { "voiceConfig": { "prebuiltVoiceConfig": { "voiceName": "Puck" } } }
+         *      }
+         *    }
+         * 3. La respuesta devuelve audio raw PCM 16-bit (24kHz, mono) en `candidates[0].content.parts[0].inlineData.data` (base64).
+         * 4. Para abrir esta interfaz en el navegador desde Claude Code: `npx serve .` o `python -m http.server 8080`.
+         * 5. Si existe una variable global `window.ENV_GEMINI_API_KEY` (inyectada por un script local), se usará automáticamente.
+         * ============================================================================
+         */
+
+        let batchItems = [
+            "¡Atención! Solo las personas con un coeficiente intelectual alto responden esto bien.",
+            "¿Cuál es el único mamífero que no puede saltar? Opción A: El Elefante. Opción B: El Hipopótamo.",
+            "¡El tiempo terminó! La respuesta correcta es la A: El elefante. Comenta si acertaste."
+        ];
+        let generatedAudios = [];
+        let geminiApiKey = window.ENV_GEMINI_API_KEY || localStorage.getItem('gemini_tts_api_key') || '';
+        const apiModal = document.getElementById('apiModal');
+        const openApiModalBtn = document.getElementById('openApiModalBtn');
+        const closeApiModal = document.getElementById('closeApiModal');
+        const geminiApiKeyInput = document.getElementById('geminiApiKeyInput');
+        const saveApiKeyBtn = document.getElementById('saveApiKeyBtn');
+        const apiStatusDot = document.getElementById('apiStatusDot');
+        const apiStatusText = document.getElementById('apiStatusText');
+
+        const pasteModal = document.getElementById('pasteModal');
+        const pasteScriptBtn = document.getElementById('pasteScriptBtn');
+        const closePasteModal = document.getElementById('closePasteModal');
+        const bulkPasteTextarea = document.getElementById('bulkPasteTextarea');
+        const confirmPasteBtn = document.getElementById('confirmPasteBtn');
+
+        // Sistema de Notificaciones
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-red-950/95 border-red-500/50 text-red-200',
+                info: 'bg-slate-900/95 border-blue-500/50 text-slate-200'
+            };
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl text-xs font-medium backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${message}</span>`;
+            toastContainer.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        // Gestión API Key
+        function updateApiStatus() {
+            if (geminiApiKey) {
+                apiStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                apiStatusText.innerText = 'API Lista';
+            } else {
+                apiStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                apiStatusText.innerText = 'Configurar API';
+            }
+            geminiApiKeyInput.value = geminiApiKey;
+        }
+
+        openApiModalBtn.addEventListener('click', () => {
+            updateApiStatus();
+            apiModal.classList.replace('hidden', 'flex');
+        });
+        closeApiModal.addEventListener('click', () => apiModal.classList.replace('flex', 'hidden'));
+
+        saveApiKeyBtn.addEventListener('click', () => {
+            geminiApiKey = geminiApiKeyInput.value.trim();
+            localStorage.setItem('gemini_tts_api_key', geminiApiKey);
+            updateApiStatus();
+            apiModal.classList.replace('flex', 'hidden');
+            showToast('Clave API guardada correctamente.', 'success');
+        });
+
+        // Importar guión pegado desde Claude
+        pasteScriptBtn.addEventListener('click', () => {
+            bulkPasteTextarea.value = '';
+            pasteModal.classList.replace('hidden', 'flex');
+            bulkPasteTextarea.focus();
+        });
+        closePasteModal.addEventListener('click', () => pasteModal.classList.replace('flex', 'hidden'));
+
+        confirmPasteBtn.addEventListener('click', () => {
+            const lines = bulkPasteTextarea.value
+                .split('\n')
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+
+            if (lines.length === 0) {
+                showToast('Pega al menos una línea de texto.', 'error');
+                return;
+            }
+            batchItems = lines;
+            renderBatchInputs();
+            pasteModal.classList.replace('flex', 'hidden');
+            showToast(`Se cargaron ${lines.length} bloques de audio.`, 'success');
+        });
+
+        // Renderizar Bloques
+        function renderBatchInputs() {
+            batchInputsContainer.innerHTML = '';
+            batchItems.forEach((text, index) => {
+                const block = document.createElement('div');
+                block.className = 'flex items-start gap-2 bg-slate-950 border border-slate-800 rounded-xl p-2.5 transition focus-within:border-blue-500/60';
+                block.innerHTML = `
+                    <span class="text-xs font-bold text-slate-500 bg-slate-800 w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-1">${index + 1}</span>
+                    <textarea data-index="${index}" rows="2" class="batch-textarea w-full bg-transparent text-sm text-slate-100 placeholder-slate-600 focus:outline-none resize-none custom-scrollbar" placeholder="Texto para Audio #${index + 1}...">${text}</textarea>
+                    <button data-index="${index}" class="remove-btn text-slate-500 hover:text-red-400 p-1.5 transition shrink-0">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                `;
+                batchInputsContainer.appendChild(block);
+            });
+
+            batchStats.querySelector('span').innerText = `${batchItems.length} audio(s) en lote`;
+
+            document.querySelectorAll('.batch-textarea').forEach(ta => {
+                ta.addEventListener('input', (e) => {
+                    batchItems[parseInt(e.target.dataset.index)] = e.target.value;
+                });
+            });
+
+            document.querySelectorAll('.remove-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idx = parseInt(e.currentTarget.dataset.index);
+                    if (batchItems.length > 1) {
+                        batchItems.splice(idx, 1);
+                    } else {
+                        batchItems[0] = '';
+                    }
+                    renderBatchInputs();
+                });
+            });
+        }
+
+        addBlockBtn.addEventListener('click', () => {
+            batchItems.push('');
+            renderBatchInputs();
+        });
+
+        clearAllBtn.addEventListener('click', () => {
+            batchItems = [''];
+            renderBatchInputs();
+        });
+
+        document.querySelectorAll('.template-batch-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                batchItems = JSON.parse(btn.dataset.parts);
+                renderBatchInputs();
+            });
+        });
+
+        // Generación en Lote
+        generateBatchBtn.addEventListener('click', async () => {
+            const validItems = batchItems.map(t => t.trim()).filter(t => t.length > 0);
+            if (validItems.length === 0) {
+                showToast('Escribe al menos un bloque de texto.', 'error');
+                return;
+            }
+
+            generateBatchBtn.disabled = true;
+            generateBatchBtn.classList.add('opacity-70');
+            emptyState.classList.add('hidden');
+            audioResultsList.classList.remove('hidden');
+            audioResultsList.innerHTML = '';
+            generatedAudios = [];
+            downloadAllBtn.classList.add('hidden');
+
+            validItems.forEach((text, i) => {
+                const card = document.createElement('div');
+                card.id = `audio-card-${i}`;
+                card.className = 'bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-blue-400">Audio #${i + 1}</span>
+                        <span class="status-badge text-[11px] text-amber-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-spinner animate-spin"></i> Sintetizando...
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-300 line-clamp-2">${text}</p>
+                    <div class="player-slot hidden"></div>
+                `;
+                audioResultsList.appendChild(card);
+            });
+
+            await Promise.all(validItems.map((text, index) => synthesizeAudioItem(text, index)));
+
+            generateBatchBtn.disabled = false;
+            generateBatchBtn.classList.remove('opacity-70');
+
+            if (generatedAudios.length > 0) {
+                downloadAllBtn.classList.remove('hidden');
+                downloadAllBtn.classList.add('flex');
+            }
+        });
+
+        async function synthesizeAudioItem(text, index) {
+            const card = document.getElementById(`audio-card-${index}`);
+            const statusBadge = card.querySelector('.status-badge');
+            const playerSlot = card.querySelector('.player-slot');
+
+            const styles = {
+                exalted: "Habla con energía desbordante, ritmo entusiasta, voz muy clara y fluida para Facebook:",
+                suspenseful: "Habla con suspenso dramático y pronunciación muy fluida:",
+                fast: "Habla de forma rápida, dinámica y moderna:",
+                casual: "Habla con voz natural, fluida y profesional:"
+            };
+
+            const fullPrompt = `${styles[styleSelect.value] || styles.casual} ${text}`;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${geminiApiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: fullPrompt }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceSelect.value } }
+                    }
+                }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json().catch(() => ({}));
+                    throw new Error(errData.error?.message || `Error HTTP ${response.status}`);
+                }
+
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+
+                if (part?.inlineData?.data) {
+                    const mimeType = part.inlineData.mimeType || "audio/L16;rate=24000";
+                    const rateMatch = mimeType.match(/rate=(\d+)/);
+                    const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+
+                    const pcmData = base64ToArrayBuffer(part.inlineData.data);
+                    const wavBlob = pcmToWav(new Int16Array(pcmData), sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+
+                    generatedAudios.push({ index, url: audioUrl, fileName: `quiz_audio_${index + 1}.wav` });
+
+                    statusBadge.className = "status-badge text-[11px] text-emerald-400 flex items-center gap-1 font-semibold";
+                    statusBadge.innerHTML = `<i class="fa-solid fa-circle-check"></i> Listo`;
+
+                    playerSlot.classList.remove('hidden');
+                    playerSlot.innerHTML = `
+                        <div class="flex items-center gap-2 mt-1">
+                            <audio controls src="${audioUrl}" class="w-full h-8 text-xs"></audio>
+                            <a href="${audioUrl}" download="quiz_audio_${index + 1}.wav" class="bg-slate-800 hover:bg-slate-700 text-slate-200 p-2 rounded-lg transition text-xs shrink-0" title="Descargar WAV">
+                                <i class="fa-solid fa-download"></i>
+                            </a>
+                        </div>
+                    `;
+                } else {
+                    throw new Error("Respuesta sin audio.");
+                }
+            } catch (err) {
+                statusBadge.className = "status-badge text-[11px] text-red-400 flex items-center gap-1 font-semibold";
+                statusBadge.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> ${err.message.includes('API key') ? 'Falta API Key' : 'Error'}`;
+                if (!geminiApiKey) openApiModalBtn.click();
+            }
+        }
+
+        downloadAllBtn.addEventListener('click', () => {
+            generatedAudios.forEach((item, idx) => {
+                setTimeout(() => {
+                    const a = document.createElement('a');
+                    a.href = item.url;
+                    a.download = item.fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                }, idx * 300);
+            });
+        });
+
+        function base64ToArrayBuffer(base64) {
+            const binary = window.atob(base64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16, sampleRate) {
+            const dataSize = pcm16.length * 2;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+            const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            for (let i = 0, offset = 44; i < pcm16.length; i++, offset += 2) {
+                view.setInt16(offset, pcm16[i], true);
+            }
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        updateApiStatus();
+        renderBatchInputs();
+    </script>
+</body>
+</html>
