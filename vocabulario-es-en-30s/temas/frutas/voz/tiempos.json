@@ -1,0 +1,71 @@
+{
+ "voz": "Fenrir",
+ "estilo": "explicativo",
+ "duracion": 23.456,
+ "bloques": [
+  {
+   "n": 1,
+   "texto": "¡Siete frutas en inglés, en treinta segundos!",
+   "inicio": 0.0,
+   "fin": 2.8,
+   "duracion": 2.8,
+   "archivo": "bloque_01.wav"
+  },
+  {
+   "n": 2,
+   "texto": "Plátano. En inglés: banana.",
+   "inicio": 2.98,
+   "fin": 5.802,
+   "duracion": 2.822,
+   "archivo": "bloque_02.wav"
+  },
+  {
+   "n": 3,
+   "texto": "Uva. En inglés: grape.",
+   "inicio": 5.982,
+   "fin": 8.817,
+   "duracion": 2.835,
+   "archivo": "bloque_03.wav"
+  },
+  {
+   "n": 4,
+   "texto": "Fresa. En inglés: strawberry.",
+   "inicio": 8.997,
+   "fin": 11.602,
+   "duracion": 2.606,
+   "archivo": "bloque_04.wav"
+  },
+  {
+   "n": 5,
+   "texto": "Naranja. En inglés: orange.",
+   "inicio": 11.782,
+   "fin": 14.573,
+   "duracion": 2.79,
+   "archivo": "bloque_05.wav"
+  },
+  {
+   "n": 6,
+   "texto": "Sandía. En inglés: watermelon.",
+   "inicio": 14.753,
+   "fin": 17.77,
+   "duracion": 3.018,
+   "archivo": "bloque_06.wav"
+  },
+  {
+   "n": 7,
+   "texto": "Piña. En inglés: pineapple.",
+   "inicio": 17.95,
+   "fin": 20.558,
+   "duracion": 2.608,
+   "archivo": "bloque_07.wav"
+  },
+  {
+   "n": 8,
+   "texto": "Cereza. En inglés: cherry.",
+   "inicio": 20.738,
+   "fin": 23.456,
+   "duracion": 2.717,
+   "archivo": "bloque_08.wav"
+  }
+ ]
+}

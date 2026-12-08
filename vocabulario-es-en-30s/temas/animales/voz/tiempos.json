@@ -1,0 +1,71 @@
+{
+ "voz": "Fenrir",
+ "estilo": "explicativo",
+ "duracion": 22.477,
+ "bloques": [
+  {
+   "n": 1,
+   "texto": "¡Siete animales en inglés, en treinta segundos!",
+   "inicio": 0.0,
+   "fin": 2.8,
+   "duracion": 2.8,
+   "archivo": "bloque_01.wav"
+  },
+  {
+   "n": 2,
+   "texto": "Perro. En inglés: dog.",
+   "inicio": 2.98,
+   "fin": 5.52,
+   "duracion": 2.54,
+   "archivo": "bloque_02.wav"
+  },
+  {
+   "n": 3,
+   "texto": "Gato. En inglés: cat.",
+   "inicio": 5.7,
+   "fin": 8.384,
+   "duracion": 2.685,
+   "archivo": "bloque_03.wav"
+  },
+  {
+   "n": 4,
+   "texto": "Pez. En inglés: fish.",
+   "inicio": 8.564,
+   "fin": 11.017,
+   "duracion": 2.452,
+   "archivo": "bloque_04.wav"
+  },
+  {
+   "n": 5,
+   "texto": "Pájaro. En inglés: bird.",
+   "inicio": 11.197,
+   "fin": 13.775,
+   "duracion": 2.578,
+   "archivo": "bloque_05.wav"
+  },
+  {
+   "n": 6,
+   "texto": "Caballo. En inglés: horse.",
+   "inicio": 13.955,
+   "fin": 16.624,
+   "duracion": 2.669,
+   "archivo": "bloque_06.wav"
+  },
+  {
+   "n": 7,
+   "texto": "Vaca. En inglés: cow.",
+   "inicio": 16.804,
+   "fin": 19.368,
+   "duracion": 2.564,
+   "archivo": "bloque_07.wav"
+  },
+  {
+   "n": 8,
+   "texto": "Conejo. En inglés: rabbit.",
+   "inicio": 19.548,
+   "fin": 22.477,
+   "duracion": 2.929,
+   "archivo": "bloque_08.wav"
+  }
+ ]
+}
