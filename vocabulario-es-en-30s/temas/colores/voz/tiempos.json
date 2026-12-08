@@ -1,7 +1,7 @@
 {
  "voz": "Fenrir",
  "estilo": " ",
- "duracion": 24.667,
+ "duracion": 23.512,
  "bloques": [
   {
    "n": 1,
@@ -15,56 +15,56 @@
    "n": 2,
    "texto": "Rojo. En inglés: red.",
    "inicio": 2.935,
-   "fin": 5.907,
-   "duracion": 2.972,
+   "fin": 5.742,
+   "duracion": 2.807,
    "archivo": "bloque_02.wav"
   },
   {
    "n": 3,
    "texto": "Azul. En inglés: blue.",
-   "inicio": 6.087,
-   "fin": 8.678,
-   "duracion": 2.592,
+   "inicio": 5.922,
+   "fin": 8.348,
+   "duracion": 2.427,
    "archivo": "bloque_03.wav"
   },
   {
    "n": 4,
    "texto": "Verde. En inglés: green.",
-   "inicio": 8.858,
-   "fin": 11.38,
-   "duracion": 2.522,
+   "inicio": 8.528,
+   "fin": 10.885,
+   "duracion": 2.357,
    "archivo": "bloque_04.wav"
   },
   {
    "n": 5,
    "texto": "Amarillo. En inglés: yellow.",
-   "inicio": 11.56,
-   "fin": 14.792,
-   "duracion": 3.232,
+   "inicio": 11.065,
+   "fin": 14.132,
+   "duracion": 3.067,
    "archivo": "bloque_05.wav"
   },
   {
    "n": 6,
    "texto": "Naranja. En inglés: orange.",
-   "inicio": 14.972,
-   "fin": 18.663,
-   "duracion": 3.692,
+   "inicio": 14.312,
+   "fin": 17.838,
+   "duracion": 3.527,
    "archivo": "bloque_06.wav"
   },
   {
    "n": 7,
    "texto": "Morado. En inglés: purple.",
-   "inicio": 18.843,
-   "fin": 21.875,
-   "duracion": 3.032,
+   "inicio": 18.018,
+   "fin": 20.885,
+   "duracion": 2.867,
    "archivo": "bloque_07.wav"
   },
   {
    "n": 8,
    "texto": "Negro. En inglés: black.",
-   "inicio": 22.055,
-   "fin": 24.667,
-   "duracion": 2.612,
+   "inicio": 21.065,
+   "fin": 23.512,
+   "duracion": 2.447,
    "archivo": "bloque_08.wav"
   }
  ]

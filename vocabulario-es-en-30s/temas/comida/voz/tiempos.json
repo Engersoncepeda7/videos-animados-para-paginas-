@@ -1,70 +1,70 @@
 {
  "voz": "Fenrir",
  "estilo": " ",
- "duracion": 25.313,
+ "duracion": 23.993,
  "bloques": [
   {
    "n": 1,
    "texto": "¡Siete palabras de comida en inglés, en treinta segundos!",
    "inicio": 0.0,
-   "fin": 3.702,
-   "duracion": 3.702,
+   "fin": 3.537,
+   "duracion": 3.537,
    "archivo": "bloque_01.wav"
   },
   {
    "n": 2,
    "texto": "Pan. En inglés: bread.",
-   "inicio": 3.882,
-   "fin": 6.773,
-   "duracion": 2.892,
+   "inicio": 3.717,
+   "fin": 6.443,
+   "duracion": 2.727,
    "archivo": "bloque_02.wav"
   },
   {
    "n": 3,
    "texto": "Leche. En inglés: milk.",
-   "inicio": 6.953,
-   "fin": 10.145,
-   "duracion": 3.192,
+   "inicio": 6.623,
+   "fin": 9.65,
+   "duracion": 3.027,
    "archivo": "bloque_03.wav"
   },
   {
    "n": 4,
    "texto": "Queso. En inglés: cheese.",
-   "inicio": 10.325,
-   "fin": 13.307,
-   "duracion": 2.982,
+   "inicio": 9.83,
+   "fin": 12.647,
+   "duracion": 2.817,
    "archivo": "bloque_04.wav"
   },
   {
    "n": 5,
    "texto": "Huevo. En inglés: egg.",
-   "inicio": 13.487,
-   "fin": 15.978,
-   "duracion": 2.492,
+   "inicio": 12.827,
+   "fin": 15.153,
+   "duracion": 2.327,
    "archivo": "bloque_05.wav"
   },
   {
    "n": 6,
    "texto": "Pizza. En inglés: pizza.",
-   "inicio": 16.158,
-   "fin": 19.24,
-   "duracion": 3.082,
+   "inicio": 15.333,
+   "fin": 18.25,
+   "duracion": 2.917,
    "archivo": "bloque_06.wav"
   },
   {
    "n": 7,
    "texto": "Galleta. En inglés: cookie.",
-   "inicio": 19.42,
-   "fin": 22.412,
-   "duracion": 2.992,
+   "inicio": 18.43,
+   "fin": 21.257,
+   "duracion": 2.827,
    "archivo": "bloque_07.wav"
   },
   {
    "n": 8,
    "texto": "Café. En inglés: coffee.",
-   "inicio": 22.592,
-   "fin": 25.313,
-   "duracion": 2.722,
+   "inicio": 21.437,
+   "fin": 23.993,
+   "duracion": 2.557,
    "archivo": "bloque_08.wav"
   }
  ]
