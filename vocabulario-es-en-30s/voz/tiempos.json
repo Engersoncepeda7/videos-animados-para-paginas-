@@ -1,7 +1,7 @@
 {
  "voz": "Fenrir",
  "estilo": "explicativo",
- "duracion": 26.878,
+ "duracion": 24.63,
  "bloques": [
   {
    "n": 1,
@@ -66,14 +66,6 @@
    "fin": 24.63,
    "duracion": 2.704,
    "archivo": "bloque_08.wav"
-  },
-  {
-   "n": 9,
-   "texto": "¡Muy bien! Sigue para más.",
-   "inicio": 24.81,
-   "fin": 26.878,
-   "duracion": 2.068,
-   "archivo": "bloque_09.wav"
   }
  ]
 }

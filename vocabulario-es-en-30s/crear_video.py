@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Video vertical 1080x1920 de 30 s: 7 palabras (ESPAÑOL principal, inglés secundario).
+"""Video vertical 1080x1920 de 30 s (sin llamada a la acción; termina en la última palabra): 7 palabras (ESPAÑOL principal, inglés secundario).
 
 Requiere antes la voz:  python ../herramienta\ para\ crear\ audios/crear_voz.py --guion guion.txt --voz Fenrir
 Uso:  python crear_video.py   ->  vocabulario-es-en-30s.mp4
@@ -218,8 +218,8 @@ def escena_final(t, td, d_voz):
 def plan():
     tj = json.loads((AQUI / "voz" / "tiempos.json").read_text(encoding="utf-8"))
     ds = [b["duracion"] for b in tj["bloques"]]
-    assert len(ds) == 9, "el guion debe tener 9 líneas"
-    pad = (TOTAL - sum(ds)) / 9
+    assert len(ds) == 8, "el guion debe tener 8 líneas"
+    pad = (TOTAL - sum(ds)) / 8
     if pad < 0.35:
         sys.exit(f"La voz dura demasiado ({sum(ds):.1f}s) para {TOTAL}s; acorta el guion.")
     escenas, t = [], 0.0
@@ -240,7 +240,6 @@ def frame(n):
         if t < e["ini"] + e["dur"] or i == len(ESC) - 1:
             lt = t - e["ini"]
             if i == 0: im = escena_intro(lt, e["dur"], e["voz"])
-            elif i == 8: im = escena_final(lt, e["dur"], e["voz"])
             else: im = escena_palabra(i - 1, lt, e["dur"], e["voz"])
             return im.convert("RGB").tobytes()
 
