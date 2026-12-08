@@ -1,0 +1,79 @@
+{
+ "voz": "Fenrir",
+ "estilo": "explicativo",
+ "duracion": 26.878,
+ "bloques": [
+  {
+   "n": 1,
+   "texto": "¡Siete palabras en inglés, en treinta segundos!",
+   "inicio": 0.0,
+   "fin": 3.247,
+   "duracion": 3.247,
+   "archivo": "bloque_01.wav"
+  },
+  {
+   "n": 2,
+   "texto": "Manzana. En inglés: apple.",
+   "inicio": 3.427,
+   "fin": 6.45,
+   "duracion": 3.023,
+   "archivo": "bloque_02.wav"
+  },
+  {
+   "n": 3,
+   "texto": "Perro. En inglés: dog.",
+   "inicio": 6.63,
+   "fin": 8.948,
+   "duracion": 2.318,
+   "archivo": "bloque_03.wav"
+  },
+  {
+   "n": 4,
+   "texto": "Casa. En inglés: house.",
+   "inicio": 9.128,
+   "fin": 12.852,
+   "duracion": 3.724,
+   "archivo": "bloque_04.wav"
+  },
+  {
+   "n": 5,
+   "texto": "Sol. En inglés: sun.",
+   "inicio": 13.032,
+   "fin": 15.792,
+   "duracion": 2.76,
+   "archivo": "bloque_05.wav"
+  },
+  {
+   "n": 6,
+   "texto": "Agua. En inglés: water.",
+   "inicio": 15.972,
+   "fin": 18.706,
+   "duracion": 2.733,
+   "archivo": "bloque_06.wav"
+  },
+  {
+   "n": 7,
+   "texto": "Libro. En inglés: book.",
+   "inicio": 18.886,
+   "fin": 21.746,
+   "duracion": 2.86,
+   "archivo": "bloque_07.wav"
+  },
+  {
+   "n": 8,
+   "texto": "Gato. En inglés: cat.",
+   "inicio": 21.926,
+   "fin": 24.63,
+   "duracion": 2.704,
+   "archivo": "bloque_08.wav"
+  },
+  {
+   "n": 9,
+   "texto": "¡Muy bien! Sigue para más.",
+   "inicio": 24.81,
+   "fin": 26.878,
+   "duracion": 2.068,
+   "archivo": "bloque_09.wav"
+  }
+ ]
+}
