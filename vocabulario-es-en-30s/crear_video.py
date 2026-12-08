@@ -17,16 +17,15 @@ INTER = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
 INTER_B = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
 EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 
-# (emoji, español, inglés, color arriba, color abajo)
-PALABRAS = [
-    ("🍎", "MANZANA", "APPLE", (255, 99, 99), (255, 80, 80)),
-    ("🐶", "PERRO", "DOG", (255, 190, 80), (255, 165, 50)),
-    ("🏠", "CASA", "HOUSE", (80, 215, 170), (60, 200, 150)),
-    ("☀️", "SOL", "SUN", (255, 215, 70), (255, 200, 50)),
-    ("💧", "AGUA", "WATER", (90, 175, 255), (60, 150, 255)),
-    ("📚", "LIBRO", "BOOK", (175, 125, 255), (150, 100, 245)),
-    ("🐱", "GATO", "CAT", (255, 130, 185), (255, 105, 165)),
-]
+# Paleta de fondos (arriba, abajo) que se reparte entre las 7 palabras
+PALETA = [((255, 99, 99), (255, 80, 80)), ((255, 190, 80), (255, 165, 50)), ((80, 215, 170), (60, 200, 150)),
+          ((255, 215, 70), (255, 200, 50)), ((90, 175, 255), (60, 150, 255)), ((175, 125, 255), (150, 100, 245)),
+          ((255, 130, 185), (255, 105, 165))]
+DATOS = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else AQUI   # carpeta con tema.json, guion.txt y voz/
+TEMA = json.loads((DATOS / "tema.json").read_text(encoding="utf-8"))
+# [emoji, ESPAÑOL, ENGLISH, color arriba, color abajo]; "fondo" en tema.json sustituye la paleta (p. ej. colores)
+PALABRAS = [(e, es, en, *(PALETA[i] if "fondo" not in TEMA else map(tuple, TEMA["fondo"])))
+            for i, (e, es, en) in enumerate(TEMA["palabras"])]
 INTRO_BG = ((255, 120, 90), (255, 170, 210))
 OUTRO_BG = ((115, 90, 230), (225, 110, 180))
 
@@ -140,7 +139,7 @@ def escena_palabra(i, t, td, d_voz):
     emo, es, en, c1, c2 = PALABRAS[i]
     im = fondo(i + 1, c1, c2, t + i * 3)
     puntos(im, i + 1)
-    oscuro = tuple(int(v * 0.62) for v in c1)
+    oscuro = tuple(int(v * 0.55) for v in c1)
     insignia(im, f"PALABRA {i+1} / 7  ·  WORD {i+1} / 7", oscuro)
     # emoji: entra con rebote y flota
     k = out_back(t / 0.55)
@@ -150,7 +149,7 @@ def escena_palabra(i, t, td, d_voz):
     # ESPAÑOL (principal): grande, aparece con la voz
     ts = 0.25
     k = out_back((t - ts) / 0.45)
-    f_es = font(INTER, 150 if len(es) <= 5 else 132)
+    f_es = font(INTER, 150 if len(es) <= 5 else 130 if len(es) <= 7 else 112)
     im = pildora(im, W / 2, 1180, 900, 250, (30, 30, 34, 255), "ES", es, f_es, font(INTER_B, 36),
                  (255, 214, 10, 255), (190, 190, 195, 255), escala=max(k, 0.001) if k > 0 else 0,
                  alpha=min(1, (t - ts) / 0.15))
@@ -165,6 +164,8 @@ def escena_palabra(i, t, td, d_voz):
 def escena_intro(t, td, d_voz):
     im = fondo(0, *INTRO_BG, t)
     d = ImageDraw.Draw(im)
+    if TEMA.get("titulo"):
+        insignia(im, TEMA["titulo"], (150, 60, 70)); d = ImageDraw.Draw(im)
     k = out_back(t / 0.6)
     f7 = font(INTER, int(520 * max(k, 0.01)))
     texto_centrado(d, W / 2, 520, "7", f7, (255, 255, 255, 255), 10)
@@ -220,7 +221,7 @@ def escena_final(t, td, d_voz):
 
 # ---------- línea de tiempo ----------
 def plan():
-    tj = json.loads((AQUI / "voz" / "tiempos.json").read_text(encoding="utf-8"))
+    tj = json.loads((DATOS / "voz" / "tiempos.json").read_text(encoding="utf-8"))
     ds = [b["duracion"] for b in tj["bloques"]]
     assert len(ds) == 8, "el guion debe tener 8 líneas"
     pad = (TOTAL - sum(ds)) / 8
@@ -229,7 +230,7 @@ def plan():
     escenas, t = [], 0.0
     for i, d in enumerate(ds):
         dur = d + pad
-        escenas.append({"ini": t, "dur": dur, "voz": d, "audio": AQUI / "voz" / tj["bloques"][i]["archivo"]})
+        escenas.append({"ini": t, "dur": dur, "voz": d, "audio": DATOS / "voz" / tj["bloques"][i]["archivo"]})
         t += dur
     return escenas
 
@@ -257,7 +258,7 @@ def main():
         filtros.append(f"[{i+1}:a]aresample=44100,adelay={ms}|{ms}[a{i}]")
     mezcla = ";".join(filtros) + ";" + "".join(f"[a{i}]" for i in range(len(esc))) + \
         f"amix=inputs={len(esc)}:normalize=0,apad=whole_dur={TOTAL},atrim=0:{TOTAL}[a]"
-    salida = AQUI / "vocabulario-es-en-30s.mp4"
+    salida = DATOS / "video.mp4"
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
            "-i", "-", *audio_in, "-filter_complex", mezcla, "-map", "0:v", "-map", "[a]",
            "-c:v", "libx264", "-preset", "slow", "-crf", "14", "-pix_fmt", "yuv420p",

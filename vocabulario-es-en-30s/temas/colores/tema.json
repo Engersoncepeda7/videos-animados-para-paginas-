@@ -1,0 +1,52 @@
+{
+ "titulo": "COLORES · COLORS",
+ "palabras": [
+  [
+   "🔴",
+   "ROJO",
+   "RED"
+  ],
+  [
+   "🔵",
+   "AZUL",
+   "BLUE"
+  ],
+  [
+   "🟢",
+   "VERDE",
+   "GREEN"
+  ],
+  [
+   "🟡",
+   "AMARILLO",
+   "YELLOW"
+  ],
+  [
+   "🟠",
+   "NARANJA",
+   "ORANGE"
+  ],
+  [
+   "🟣",
+   "MORADO",
+   "PURPLE"
+  ],
+  [
+   "⚫",
+   "NEGRO",
+   "BLACK"
+  ]
+ ],
+ "fondo": [
+  [
+   125,
+   135,
+   180
+  ],
+  [
+   100,
+   110,
+   160
+  ]
+ ]
+}
